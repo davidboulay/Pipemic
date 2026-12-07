@@ -256,3 +256,9 @@ Goal: a Linux reimplementation of Elgato Wave Link 3, written in Rust.
   Outgoing recorded 30 s with no gaps. With the laptop speaker as output: converges to ±1 ppm, fill 2048,
   0 overruns over 200 s (one underrun right at start, before audio flows).
 - To verify: a real Meet call, ideally after a resume, and AirPods as output (independent clock).
+
+## Open at login fix (2026-12-07, Linux)
+- Pipemic never started at login: `systemd-xdg-autostart-generator` runs before `~/.local/bin` is on PATH,
+  so `Exec=pipemic --background` was skipped ("Exec binary 'pipemic' does not exist").
+- The autostart entry now uses the absolute binary path (app rewrites it on each launch; installer fixes old entries).
+  Verified: the generator creates `app-pipemic@autostart.service`, and Pipemic started at login after a reboot (2026-12-07).

@@ -65,9 +65,15 @@ pub fn set_autostart(on: bool) -> Result<(), String> {
         };
     }
     std::fs::create_dir_all(p.parent().unwrap()).map_err(|e| e.to_string())?;
+    // Absolute path: systemd's autostart generator runs before ~/.local/bin is on
+    // PATH, so a bare `Exec=pipemic` is skipped at login ("Exec binary does not exist").
+    let exe = std::env::current_exe()
+        .ok()
+        .and_then(|e| e.to_str().map(|s| format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\"").replace('`', "\\`").replace('$', "\\$"))))
+        .unwrap_or_else(|| "pipemic".into());
     std::fs::write(
         &p,
-        "[Desktop Entry]\nType=Application\nName=Pipemic\nExec=pipemic --background\nIcon=pipemic\nX-GNOME-Autostart-enabled=true\n",
+        format!("[Desktop Entry]\nType=Application\nName=Pipemic\nExec={exe} --background\nIcon=pipemic\nX-GNOME-Autostart-enabled=true\n"),
     )
     .map_err(|e| e.to_string())
 }

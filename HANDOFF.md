@@ -261,4 +261,4 @@ Goal: a Linux reimplementation of Elgato Wave Link 3, written in Rust.
 - Pipemic never started at login: `systemd-xdg-autostart-generator` runs before `~/.local/bin` is on PATH,
   so `Exec=pipemic --background` was skipped ("Exec binary 'pipemic' does not exist").
 - The autostart entry now uses the absolute binary path (app rewrites it on each launch; installer fixes old entries).
-  Verified the generator now creates `app-pipemic@autostart.service`. Still to confirm after a real reboot.
+  Verified: the generator creates `app-pipemic@autostart.service`, and Pipemic started at login after a reboot (2026-12-07).

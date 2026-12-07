@@ -42,8 +42,12 @@ if systemctl --user is-enabled pipemicd.service >/dev/null 2>&1; then
   systemctl --user disable pipemicd.service >/dev/null 2>&1 || true
   if [ ! -e "$autostart" ]; then
     mkdir -p "$(dirname "$autostart")"
-    printf '[Desktop Entry]\nType=Application\nName=Pipemic\nExec=pipemic --background\nIcon=pipemic\nX-GNOME-Autostart-enabled=true\n' > "$autostart"
+    printf '[Desktop Entry]\nType=Application\nName=Pipemic\nExec=\"%s\" --background\nIcon=pipemic\nX-GNOME-Autostart-enabled=true\n' "$HOME/.local/bin/pipemic" > "$autostart"
   fi
+fi
+# Bare `Exec=pipemic` is skipped at login (~/.local/bin isn't on PATH yet): use the full path.
+if [ -e "$autostart" ]; then
+  sed -i "s|^Exec=pipemic |Exec=\"$HOME/.local/bin/pipemic\" |" "$autostart"
 fi
 if systemctl --user is-active pipemicd.service >/dev/null 2>&1 || pgrep -x pipemic >/dev/null; then
   systemctl --user restart pipemicd.service
